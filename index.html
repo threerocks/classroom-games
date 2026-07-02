@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课堂游戏盒 · Classroom Game Box</title>
+<meta name="description" content="投影打开就能玩的课堂小游戏合集：单文件、可离线、可换成你自己班级的题库。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFF3DE; --paper-2:#FFE7C0; --card:#FFFDF7;
+    --ink:#2B2016; --ink-dim:#8c7a61;
+    --pink:#FF5D8F; --gold:#FFC42E; --cyan:#38C6E4; --lime:#8FD34A;
+    --orange:#FF9B3D; --purple:#B98BEA;
+    --line:#2B2016;
+    --out:3px solid var(--line);
+    --pop-sm:3px 3px 0 var(--line);
+    --pop:5px 5px 0 var(--line);
+    --pop-lg:8px 8px 0 var(--line);
+    --font-cn:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;
+    --font-num:"Baloo 2","PingFang SC",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font-cn); color:var(--ink); min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,196,46,.22), transparent 32%),
+      radial-gradient(circle at 88% 12%, rgba(56,198,228,.18), transparent 30%),
+      radial-gradient(circle at 82% 85%, rgba(255,93,143,.14), transparent 34%),
+      var(--paper);
+  }
+  /* 底纹：桌游点阵 */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:radial-gradient(rgba(43,32,22,.10) 1.5px, transparent 1.5px);
+    background-size:26px 26px;
+  }
+  .wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:clamp(20px,4vw,52px) clamp(16px,4vw,36px) 60px}
+
+  /* ===== 头部 ===== */
+  header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;
+    padding:clamp(24px,5vw,48px) 0 clamp(28px,4vw,44px)}
+  .logo-row{display:flex;align-items:center;gap:14px;animation:drop .6s cubic-bezier(.2,1.4,.4,1) both}
+  .logo-dice{
+    width:clamp(52px,8vw,72px);height:clamp(52px,8vw,72px);border:var(--out);border-radius:18px;
+    background:var(--gold);box-shadow:var(--pop);display:grid;place-items:center;
+    font-size:clamp(26px,4.5vw,38px);transform:rotate(-8deg);animation:wobble 3.2s ease-in-out infinite;
+  }
+  h1{font-size:clamp(34px,7vw,58px);line-height:1.05;letter-spacing:2px;
+    text-shadow:3px 3px 0 var(--paper-2), 5px 5px 0 rgba(43,32,22,.18)}
+  .en{font-family:var(--font-num);font-weight:800;font-size:clamp(11px,1.6vw,14px);
+    letter-spacing:6px;color:var(--ink-dim);text-transform:uppercase;
+    animation:drop .6s .08s cubic-bezier(.2,1.4,.4,1) both}
+  .tagline{font-size:clamp(16px,2.6vw,21px);color:var(--ink);max-width:34em;
+    animation:drop .6s .16s cubic-bezier(.2,1.4,.4,1) both}
+  .tagline b{background:linear-gradient(transparent 62%, var(--gold) 62%);padding:0 2px}
+
+  .badges{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+    animation:drop .6s .24s cubic-bezier(.2,1.4,.4,1) both}
+  .badge{font-family:var(--font-num);font-weight:700;font-size:13px;
+    border:2.5px solid var(--line);border-radius:999px;padding:6px 14px;
+    background:var(--card);box-shadow:var(--pop-sm)}
+  .badge.b1{background:#D9F2B8}.badge.b2{background:#C4EEF7}.badge.b3{background:#FFE79E}
+
+  /* ===== 货架 ===== */
+  .shelf-label{display:flex;align-items:center;gap:12px;margin:clamp(10px,2vw,18px) 0 18px;
+    animation:drop .6s .3s cubic-bezier(.2,1.4,.4,1) both}
+  .shelf-label h2{font-size:clamp(20px,3.4vw,26px);letter-spacing:1px}
+  .shelf-label .rule{flex:1;height:0;border-top:3px dashed rgba(43,32,22,.28)}
+  .shelf-label .cnt{font-family:var(--font-num);font-weight:800;font-size:12px;color:var(--ink-dim);letter-spacing:2px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:clamp(16px,2.6vw,26px)}
+
+  .game{position:relative;border:var(--out);border-radius:22px;background:var(--card);
+    box-shadow:var(--pop);overflow:hidden;display:flex;flex-direction:column;
+    text-decoration:none;color:inherit;
+    transition:transform .18s cubic-bezier(.2,1.4,.4,1), box-shadow .18s;
+    animation:drop .6s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .grid .game:nth-child(1){animation-delay:.36s}
+  .grid .game:nth-child(2){animation-delay:.44s}
+  .grid .game:nth-child(3){animation-delay:.52s}
+  a.game:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:var(--pop-lg)}
+  a.game:active{transform:translate(2px,2px);box-shadow:var(--pop-sm)}
+
+  .cover{position:relative;height:150px;border-bottom:var(--out);display:grid;place-items:center;overflow:hidden}
+  .cover .big{font-size:64px;filter:drop-shadow(4px 4px 0 rgba(43,32,22,.22));
+    transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+  a.game:hover .cover .big{transform:scale(1.15) rotate(-6deg)}
+  .cover.c-monopoly{background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 14px, transparent 14px 28px), var(--pink)}
+  .cover.c-wheel{background:
+      repeating-conic-gradient(from 0deg at 50% 120%, rgba(255,255,255,.4) 0 12deg, transparent 12deg 24deg), var(--cyan)}
+  .cover.c-quiz{background:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,.5) 0 10px, transparent 11px),
+      radial-gradient(circle at 70% 60%, rgba(255,255,255,.5) 0 14px, transparent 15px),
+      radial-gradient(circle at 40% 80%, rgba(255,255,255,.4) 0 8px, transparent 9px), var(--lime)}
+
+  .sticker{position:absolute;top:12px;right:12px;font-family:var(--font-num);font-weight:800;font-size:12px;
+    border:2.5px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--gold);
+    box-shadow:var(--pop-sm);transform:rotate(6deg);letter-spacing:1px}
+  .sticker.soon{background:#E7E1D6;color:var(--ink-dim)}
+
+  .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .body h3{font-size:23px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+  .body p{font-size:15px;color:var(--ink-dim);line-height:1.55}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+  .tag{font-family:var(--font-num);font-weight:700;font-size:11.5px;color:var(--ink);
+    border:2px solid var(--line);border-radius:8px;padding:3px 8px;background:var(--paper-2)}
+  .go{margin-top:14px;align-self:flex-start;font-family:var(--font-cn);font-size:17px;
+    border:var(--out);border-radius:14px;padding:9px 22px;background:var(--gold);
+    box-shadow:var(--pop-sm);display:inline-flex;align-items:center;gap:8px}
+  a.game:hover .go{background:#FFD34F}
+
+  .game.soon-card{filter:saturate(.55);cursor:default}
+  .game.soon-card .go{background:#E7E1D6;color:var(--ink-dim)}
+
+  /* ===== 定制横幅 ===== */
+  .custom{margin-top:clamp(34px,5vw,54px);border:var(--out);border-radius:24px;
+    background:linear-gradient(135deg,#FFF1C2,#FFE0EC 55%,#D9F2FB);box-shadow:var(--pop-lg);
+    padding:clamp(22px,4vw,36px) clamp(20px,4vw,40px);
+    display:flex;flex-wrap:wrap;align-items:center;gap:18px;
+    animation:drop .6s .6s cubic-bezier(.2,1.4,.4,1) both}
+  .custom .icon{font-size:clamp(40px,6vw,56px);transform:rotate(-6deg);
+    filter:drop-shadow(3px 3px 0 rgba(43,32,22,.2))}
+  .custom .txt{flex:1;min-width:220px}
+  .custom h2{font-size:clamp(21px,3.6vw,28px);letter-spacing:1px;margin-bottom:6px}
+  .custom p{font-size:15.5px;color:var(--ink);opacity:.85;line-height:1.6}
+  .custom .cta{font-family:var(--font-cn);font-size:17px;white-space:nowrap;
+    border:var(--out);border-radius:14px;padding:12px 24px;background:var(--pink);color:#fff;
+    box-shadow:var(--pop);text-shadow:1px 1px 0 rgba(43,32,22,.35)}
+
+  footer{margin-top:clamp(30px,5vw,46px);text-align:center;font-family:var(--font-num);
+    font-weight:700;font-size:12.5px;color:var(--ink-dim);letter-spacing:1px;line-height:2}
+
+  @keyframes drop{from{opacity:0;transform:translateY(-18px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes wobble{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(5deg) translateY(-3px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media (max-width:560px){
+    .cover{height:120px}
+    .custom{flex-direction:column;text-align:center}
+    .custom .cta{align-self:center}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo-row">
+      <div class="logo-dice">🎲</div>
+      <h1>课堂游戏盒</h1>
+    </div>
+    <div class="en">Classroom Game Box</div>
+    <p class="tagline">上课别再干讲了——<b>投影打开就能玩</b>的课堂小游戏，题目还能换成你自己班的。</p>
+    <div class="badges">
+      <span class="badge b1">✅ 单文件 · 双击就能用</span>
+      <span class="badge b2">📡 不联网也能玩</span>
+      <span class="badge b3">✏️ 可自定义题库</span>
+    </div>
+  </header>
+
+  <div class="shelf-label">
+    <h2>🧸 游戏货架</h2>
+    <div class="rule"></div>
+    <span class="cnt">1 个可玩 · 更多在做</span>
+  </div>
+
+  <main class="grid">
+
+    <a class="game" href="./monopoly/">
+      <div class="cover c-monopoly">
+        <span class="big">🎩</span>
+        <span class="sticker">✨ 可以玩啦</span>
+      </div>
+      <div class="body">
+        <h3>课堂大富翁</h3>
+        <p>分小组掷骰子，走到答题格抢答赚金币。机会、命运、宝箱、陷阱……先攒够金币的组赢！</p>
+        <div class="tags">
+          <span class="tag">答题竞赛</span><span class="tag">2–6 组</span><span class="tag">自定义题库</span><span class="tag">复习课神器</span>
+        </div>
+        <span class="go">开始游戏 →</span>
+      </div>
+    </a>
+
+    <div class="game soon-card">
+      <div class="cover c-wheel">
+        <span class="big">🎡</span>
+        <span class="sticker soon">🔨 制作中</span>
+      </div>
+      <div class="body">
+        <h3>点名大转盘</h3>
+        <p>再也不用"我看看谁没举手"——转盘随机点名，全班屏住呼吸盯着指针。</p>
+        <div class="tags">
+          <span class="tag">随机点名</span><span class="tag">课堂互动</span>
+        </div>
+        <span class="go">敬请期待</span>
+      </div>
+    </div>
+
+    <div class="game soon-card">
+      <div class="cover c-quiz">
+        <span class="big">🏆</span>
+        <span class="sticker soon">🔨 制作中</span>
+      </div>
+      <div class="body">
+        <h3>知识竞赛擂台</h3>
+        <p>抢答积分赛，倒计时+排行榜，期末复习一节课过完一学期考点。</p>
+        <div class="tags">
+          <span class="tag">限时抢答</span><span class="tag">排行榜</span>
+        </div>
+        <span class="go">敬请期待</span>
+      </div>
+    </div>
+
+  </main>
+
+  <section class="custom">
+    <div class="icon">🎨</div>
+    <div class="txt">
+      <h2>想要你自己班级的定制版？</h2>
+      <p>换成你的学科题库（期末考点/单元知识点）、改成班级专属主题和组名——都可以帮你配好，拿到手直接开课就用。</p>
+    </div>
+    <div class="cta">🌸 小红书私信我</div>
+  </section>
+
+  <footer>
+    课堂游戏盒 · Classroom Game Box<br>
+    MIT License · 免费用于课堂教学
+  </footer>
+
+</div>
+</body>
+</html>
