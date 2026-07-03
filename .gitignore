@@ -5,3 +5,6 @@
 *策略*.md
 .claude/
 .DS_Store
+
+# 封面制作工作目录(截图/中间文件)
+.cover-work/
